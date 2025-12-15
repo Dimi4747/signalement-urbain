@@ -1,0 +1,122 @@
+
+1. Créer l’environnement virtuel
+Dans ton dossier de projet :
+python -m venv .venv
+
+
+2. Activer l’environnement
+- Windows PowerShell :
+.venv\Scripts\Activate.ps1
+
+
+- Linux / macOS :
+source .venv/bin/activate
+
+
+Tu verras (.venv) au début de ta ligne de commande.
+
+3. Installer Django
+pip install django
+
+
+Vérifie :
+django-admin --version
+
+
+
+4. Créer le projet Django
+Dans ton dossier vierge :
+django-admin startproject cityapp .
+
+
+⚠️ Le . permet de créer le projet directement dans ton dossier courant.
+Structure obtenue :
+cityapp/
+    settings.py
+    urls.py
+    wsgi.py
+    asgi.py
+manage.py
+
+
+
+5. Lancer le serveur pour tester
+python manage.py runserver
+
+
+👉 Ouvre http://127.0.0.1:8000 → tu vois la page Django par défaut.
+
+6. Créer ton application principale
+python manage.py startapp reports
+
+
+Structure :
+reports/
+    models.py
+    views.py
+    admin.py
+    apps.py
+    migrations/
+
+
+
+7. Ajouter l’app dans settings.py
+Ouvre cityapp/settings.py et ajoute :
+INSTALLED_APPS = [
+    ...
+    'reports',
+]
+
+
+
+8. Créer tes modèles
+Exemple dans reports/models.py :
+from django.db import models
+
+class Category(models.Model):
+    name = models.CharField(max_length=100)
+    icon = models.CharField(max_length=50, blank=True)
+
+class Report(models.Model):
+    category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    description = models.TextField()
+    latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    status = models.CharField(max_length=20, default="new")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+
+9. Générer les migrations
+python manage.py makemigrations
+
+
+👉 Cela crée un fichier reports/migrations/0001_initial.py.
+
+10. Appliquer les migrations
+python manage.py migrate
+
+
+👉 Les tables sont créées dans db.sqlite3.
+
+11. Créer un superutilisateur
+python manage.py createsuperuser
+
+
+👉 Tu pourras te connecter à /admin.
+
+12. Enregistrer tes modèles dans l’admin
+Dans reports/admin.py :
+from django.contrib import admin
+from .models import Category, Report
+
+admin.site.register(Category)
+admin.site.register(Report)
+
+
+
+13. Relancer le serveur
+python manage.py runserver
+
+
+👉 Va sur http://127.0.0.1:8000/admin et connecte-toi avec ton superuser. Tu verras tes modèles Category et Report.
